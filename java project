@@ -1,0 +1,159 @@
+import java.io.*;
+import java.util.*;
+
+// Student class with attributes and methods
+class Student implements Serializable {
+    int rollNo;
+    String name;
+    int[] marks; // store marks of subjects
+    double percentage;
+    char grade;
+
+    Student(int rollNo, String name, int[] marks) {
+        this.rollNo = rollNo;
+        this.name = name;
+        this.marks = marks;
+        calculatePercentage();
+        calculateGrade();
+    }
+
+    // Calculate percentage
+    void calculatePercentage() {
+        int total = 0;
+        for (int m : marks) {
+            total += m;
+        }
+        this.percentage = total / (double) marks.length;
+    }
+
+    // Assign grade
+    void calculateGrade() {
+        if (percentage >= 90) grade = 'A';
+        else if (percentage >= 75) grade = 'B';
+        else if (percentage >= 50) grade = 'C';
+        else grade = 'F';
+    }
+
+    // Check if student failed
+    boolean isFailed() {
+        return grade == 'F';
+    }
+
+    // Display student details
+    void display() {
+        System.out.println("Roll No: " + rollNo + ", Name: " + name +
+                ", Percentage: " + percentage + "%, Grade: " + grade);
+    }
+}
+
+// Main system class
+public class StudentGradeManagement {
+    static ArrayList<Student> students = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    // Add new student
+    public static void addStudent() {
+        System.out.print("Enter Roll No: ");
+        int rollNo = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter number of subjects: ");
+        int n = sc.nextInt();
+        int[] marks = new int[n];
+        for (int i = 0; i < n; i++) {
+            System.out.print("Enter marks for subject " + (i + 1) + ": ");
+            marks[i] = sc.nextInt();
+        }
+        students.add(new Student(rollNo, name, marks));
+        System.out.println("✅ Student Added Successfully!");
+    }
+
+    // Display all students
+    public static void displayAll() {
+        if (students.isEmpty()) {
+            System.out.println("No records found!");
+            return;
+        }
+        System.out.println("\n--- Student Records ---");
+        for (Student s : students) {
+            s.display();
+        }
+    }
+
+    // Show topper
+    public static void showTopper() {
+        if (students.isEmpty()) {
+            System.out.println("No records found!");
+            return;
+        }
+        Student topper = Collections.max(students, Comparator.comparingDouble(s -> s.percentage));
+        System.out.println("\n🏆 Topper: ");
+        topper.display();
+    }
+
+    // Show failed students
+    public static void showFailedStudents() {
+        boolean found = false;
+        System.out.println("\n❌ Failed Students:");
+        for (Student s : students) {
+            if (s.isFailed()) {
+                s.display();
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("No failed students!");
+        }
+    }
+
+    // Save records to file
+    public static void saveToFile() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("students.dat"))) {
+            oos.writeObject(students);
+            System.out.println("💾 Records saved successfully!");
+        } catch (Exception e) {
+            System.out.println("Error saving records: " + e);
+        }
+    }
+
+    // Load records from file
+    public static void loadFromFile() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("students.dat"))) {
+            students = (ArrayList<Student>) ois.readObject();
+            System.out.println("📂 Records loaded successfully!");
+        } catch (Exception e) {
+            System.out.println("No saved records found or error loading file.");
+        }
+    }
+
+    // Main menu
+    public static void main(String[] args) {
+        int choice;
+        loadFromFile(); // load previous records
+        do {
+            System.out.println("\n===== Student Grade Management System =====");
+            System.out.println("1. Add Student");
+            System.out.println("2. Display All Students");
+            System.out.println("3. Show Topper");
+            System.out.println("4. Show Failed Students");
+            System.out.println("5. Save Records to File");
+            System.out.println("6. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1: addStudent(); break;
+                case 2: displayAll(); break;
+                case 3: showTopper(); break;
+                case 4: showFailedStudents(); break;
+                case 5: saveToFile(); break;
+                case 6: 
+                    saveToFile();
+                    System.out.println("Exiting... Goodbye!");
+                    break;
+                default: System.out.println("Invalid choice! Try again.");
+            }
+        } while (choice != 6);
+    }
+}
